@@ -109,7 +109,18 @@ end if
 								if quantita=0 then 
 									quantita=""									
 								end if
-								sql = "SELECT SUM(IFNULL(IDvarb,0)+IFNULL(IDvara,0)) AS counter FROM utenti_spettanze WHERE idfoglio="&idfoglio&" and idpro= "&rs_prodotti("idpro")
+								sql = "" & _
+									"SELECT SUM(IFNULL(varianti_a.idpro,0)+IFNULL(varianti_b.idpro,0)) AS counter " & _
+									"FROM prodotti                                                     " & _
+									"LEFT JOIN varianti_a ON varianti_a.idpro=prodotti.idpro           " & _
+									"LEFT JOIN varianti_b ON varianti_b.idpro=prodotti.idpro           " & _
+									"WHERE prodotti.idpro =" &rs_prodotti("idpro")& "                  " & _
+									"AND prodotti.idpro in (                                           " & _
+									"	SELECT idpro FROM `preferiti` WHERE iduser="&iduser&"          " & _
+									"	UNION                                                          " & _
+									"	select idpro from utenti_spettanze where idfoglio="&idfoglio&" " & _
+									")                                                                 " & _
+									"GROUP BY prodotti.idpro                           " 
 								set rs_has_variables=conn.execute(sql)
 								at_least_one_variant = False
 								if not rs_has_variables.eof then
@@ -121,14 +132,25 @@ end if
 
 								end if
 								if at_least_one_variant and IsNull(rs_prodotti("IDvara")) and IsNull(rs_prodotti("IDvarb")) then
-									testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
+									if quantita = "" then
+										testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
+										display="display:none;"
+										warning=""
+									else
+										testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
+										display=""
+										warning="<div style='color:red'>Rimuovere questo prodotto e scegliere la variante desiderata, indicata esplicitamente, al suo posto</div>"
+									end if
 								else
 									testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
+									display=""
+									warning=""
 								end if
 							%>
 								<tr style="<%=display%>">
 									<td style="text-align: left;">
 										<%=articolo%> <%if session("vedi_prezzi")=1 then %><span class="pull-right prezzo"><%=simbolo_valuta&rs_prodotti("prezzo")%></span><%end if %>
+										<%=warning%>
 										</td>
 									<td ><%=testocella%></td>
 								</tr>
