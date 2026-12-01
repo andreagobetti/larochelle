@@ -165,7 +165,7 @@ end if
 		idfoglio=request("idfoglio")
 		iddip=request("iddip")
 		sql="" & _
-		"SELECT prodotti.*,varianti_a.IDvara,varianti_b.IDvarb,varianti_a.variante_a,varianti_b.variante_b  " & _
+		"SELECT prodotti.idpro, prodotti.codice, prodotti.articolo, IFNULL(varianti_a.prezzo_ve_va,prodotti.prezzo) AS prezzo,varianti_a.IDvara,varianti_b.IDvarb,varianti_a.variante_a,varianti_b.variante_b  " & _
 		"FROM prodotti                                                     " & _
 		"LEFT JOIN varianti_a ON varianti_a.idpro=prodotti.idpro           " & _
 		"LEFT JOIN varianti_b ON varianti_b.idpro=prodotti.idpro           " & _
@@ -175,7 +175,7 @@ end if
 		"	select idpro from utenti_spettanze where idfoglio="&idfoglio&" " & _
 		")                                                                 " & _
 		"UNION                                                             " & _
-		"SELECT prodotti.*,NULL AS IDvara,NULL AS IDvarb,NULL,NULL         " & _
+		"SELECT prodotti.idpro, prodotti.codice, prodotti.articolo, prodotti.prezzo AS prezzo,NULL AS IDvara,NULL AS IDvarb,NULL AS variante_a,NULL AS variante_b        " & _
 		"FROM prodotti                                                     " & _
 		"WHERE prodotti.idpro in (                                         " & _
 		"	SELECT idpro FROM `preferiti` WHERE iduser="&iduser&"          " & _
