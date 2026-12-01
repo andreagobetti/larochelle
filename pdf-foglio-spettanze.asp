@@ -193,7 +193,7 @@ for ciclo = 1 to cicli
 		.Cells(1).width=width_tabelle-L
 	End With
 	parametri_titolo="size=5; alignment=2;"
-	sql="SELECT DISTINCT prodotti.idpro, prodotti.codice, prodotti.articolo, prodotti.prezzo, utenti_spettanze.IDvara, utenti_spettanze.IDvarb,IF(utenti_spettanze.IDvara IS NOT NULL, varianti_a.variante_a,NULL) AS variante_a,IF(utenti_spettanze.IDvarb IS NOT NULL, varianti_b.variante_b,NULL) AS variante_b                   " & _
+	sql="SELECT DISTINCT prodotti.idpro, prodotti.codice, prodotti.articolo, IFNULL(varianti_a.prezzo_ve_va,prodotti.prezzo) AS prezzo, utenti_spettanze.IDvara, utenti_spettanze.IDvarb,IF(utenti_spettanze.IDvara IS NOT NULL, varianti_a.variante_a,NULL) AS variante_a,IF(utenti_spettanze.IDvarb IS NOT NULL, varianti_b.variante_b,NULL) AS variante_b                   " & _
 		"FROM prodotti                                                                                          " & _                                                                                
 		"LEFT JOIN varianti_a ON varianti_a.idpro=prodotti.idpro                                                " & _
 		"LEFT JOIN varianti_b ON varianti_b.idpro=prodotti.idpro                                                " & _
