@@ -100,12 +100,8 @@ end if
 								articolo = articolo & "</a>"
 								sql=sql&" and iddip="&iddip
 								set rs_spettanze=conn.execute(sql)
-								vara = Null
-								varb = Null
 								if not rs_spettanze.eof then
 									quantita=rs_spettanze("quantita")
-									varb = rs_prodotti("IDvarb")
-									vara = rs_prodotti("IDvara")
 								else
 									quantita=0
 									no_results=True
@@ -115,16 +111,17 @@ end if
 								end if
 								sql = "SELECT SUM(IFNULL(IDvarb,0)+IFNULL(IDvara,0)) AS counter FROM utenti_spettanze WHERE idfoglio="&idfoglio&" and idpro= "&rs_prodotti("idpro")
 								set rs_has_variables=conn.execute(sql)
-								at_least_one_variant = CInt(rs_has_variables("counter"))>0
-								if at_least_one_variant and IsNull(vara) and IsNull(varb) then
-									if quantita = "" then
-										articolo = ""
-										testocella = ""
-										display="display:none;"
+								at_least_one_variant = False
+								if not rs_has_variables.eof then
+									if not IsNull(rs_has_variables("counter")) then
+										at_least_one_variant = CInt(rs_has_variables("counter"))>0
 									else
-										articolo = articolo & "<br><strong style='color:red'>Rimuovere questi "& quantita &" elementi e scegliere questo stesso prodotto, ma con le varianti desiderate</strong>"
-										testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
+										at_least_one_variant = True
 									end if
+
+								end if
+								if at_least_one_variant and IsNull(rs_prodotti("IDvara")) and IsNull(rs_prodotti("IDvarb")) then
+									testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
 								else
 									testocella="<input type=""text"" name=""quantita_"&rs_prodotti("idpro")&"_"&rs_prodotti("IDvara")&"_"&rs_prodotti("IDvarb")&"_"&iddip&""" class=""spett"" "&disabled&"value="""&quantita&""">"
 								end if
@@ -223,9 +220,11 @@ end if
 					rs_spettanza("quantita")=quantita
 					rs_spettanza("idfoglio")=idfoglio
 				else
-					if cint(quantita)<>rs_spettanza("quantita") then
-						modifiche_row=modifiche_row&" modifico "&quantita&" per "&dipendente
-						rs_spettanza("quantita")=quantita
+					if not IsNull(quantita) then
+						if cint(quantita)<>rs_spettanza("quantita") then
+							modifiche_row=modifiche_row&" modifico "&quantita&" per "&dipendente
+							rs_spettanza("quantita")=quantita
+						end if
 					end if
 				end if
 				rs_spettanza.update
