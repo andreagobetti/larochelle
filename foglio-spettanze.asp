@@ -221,7 +221,7 @@ end if%>
 				else				
 					if idfoglio="" then idfoglio=0
 					sql="" & _
-						"SELECT prodotti.*,varianti_a.IDvara,varianti_b.IDvarb,varianti_a.variante_a,varianti_b.variante_b  " & _
+						"SELECT prodotti.idpro, prodotti.codice, prodotti.articolo, IFNULL(varianti_a.prezzo_ve_va,prodotti.prezzo) AS prezzo,varianti_a.IDvara,varianti_b.IDvarb,varianti_a.variante_a,varianti_b.variante_b  " & _
 						"FROM prodotti                                                     " & _
 						"LEFT JOIN varianti_a ON varianti_a.idpro=prodotti.idpro           " & _
 						"LEFT JOIN varianti_b ON varianti_b.idpro=prodotti.idpro           " & _
