@@ -230,20 +230,15 @@ Class ClasseOrdine
 			    m_log_txt=m_log_txt&", CASE foglioinordine,"
 				m_tipo_documento="ordine"
 				m_tabella="ordini"
-				m_foglioinordine=true
-				
-				
+				m_foglioinordine=true				
 				m_iduser=clng(conn.execute("select iduser from utenti_foglio_spettanze where id="&parameters(2))(0))
 				secondario=clng(conn.execute("select secondario from utenti where iduser="&m_iduser)(0))
 				if secondario>0 then
 					m_iduser=secondario
-				end if
-				
-				
+				end if				
 				call crea_modifica_ordine("add")
 				call ApriRecord("completo")
 				call foglioinordine(idfoglio)
-			
 		end select        
 
     End Function
@@ -2516,31 +2511,20 @@ response.write "prezzo:"&prezzo
 	private sub foglioinordine(idfoglio)
 		dim txt_log, rs, rst
 		txt_log=""
-	    m_log_txt=m_log_txt&"<br>foglioinordine()"
-				
+	    m_log_txt=m_log_txt&"<br>foglioinordine()"				
 		sql="select * from utenti_spettanze where idfoglio="&idfoglio
-				
 		set rs=	conn.execute(sql)
-		
 		do while not rs.EOF
-
-		sql="select * from dipendenti where iddip="&rs("iddip")
-		set rst=conn.execute(sql)
-		if not rst.eof then
-			totale_riga_tmp = aggiungi_articolo(rs("idpro"),0,0,0,rs("quantita"),rs("iddip"),0,null, txt_log)
-		end if
-
-			
-		rs.movenext
+			sql="select * from dipendenti where iddip="&rs("iddip")
+			set rst=conn.execute(sql)
+			if not rst.eof then
+				totale_riga_tmp = aggiungi_articolo(rs("idpro"),rs("IDvara"),rs("IDvarb"),0,rs("quantita"),rs("iddip"),0,null, txt_log)
+			end if
+			rs.movenext
 		loop
-		
-		
-		
-		
 		Set rs_foglio = Server.CreateObject("ADODB.Recordset")
 		rs_foglio.open "select * from utenti_foglio_spettanze where id="&idfoglio, conn, 3,3
 		rs_foglio("idord")=m_idord
-
 		Set rs = Server.CreateObject("ADODB.Recordset")
 		rs.open "select * from ordini where idord="&m_idord,conn,3,3
 		rs("spettanze")=1
@@ -2558,13 +2542,9 @@ response.write "prezzo:"&prezzo
 		rs.update
 		rs.Close
 		set rs = nothing
-
 		rs_foglio.update
-		rs_foglio.Close
-		
-		
+		rs_foglio.Close		
 		set rs_foglio = Nothing
-		
 		ordine_Dictionary.item("trasporto")=12
 	    n=CalcolaTotaleMerce(false)
 		cosa=tabella_cosa(m_tabella)
@@ -2572,7 +2552,6 @@ response.write "prezzo:"&prezzo
 	    m_log_txt=m_log_txt&", Fine foglioinordine()"
 	    'Response.write "Fine aggiungi_spettanze()<br>"&m_log_txt
 		call add2log(m_log_txt,0)
-
 	end sub
 	
 		
