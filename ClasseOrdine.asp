@@ -2642,106 +2642,75 @@ response.write "prezzo:"&prezzo
 	end sub
 	
 	public sub copia_articoli_spettanze(da_idord, da_tabella)
-				Set rs_dett_pre = Server.CreateObject("ADODB.Recordset")
-				Set rs_dett_ord = Server.CreateObject("ADODB.Recordset")
-				Set rs_ord_nota = Server.CreateObject("ADODB.Recordset")
-				sql1="select "&da_tabella&"_dett.* from ("&da_tabella&"_dett left join prodotti on "&da_tabella&"_dett.idpro= prodotti.idpro ) where idord="&da_idord&";"
-				rs_dett_pre.Open sql1, conn, 3, 3
-				
-				
-				
-				sql2="select * from "&m_tabella&"_dett;"
-				rs_dett_ord.Open sql2, conn, 3, 3
-				'call add2log("sql rs_dett_pre:"&sql1&" sql  rs_dett_ord:"&sql2,0)
-				n=rs_dett_pre.fields.count-1
-				do while not rs_dett_pre.eof
-				id_rs_dett_pre=rs_dett_pre("iddett")
-				
-				
-				rs_dett_ord.addnew
-				for i=1 to n
-					on error resume next
-					rs_dett_ord(rs_dett_pre.fields(i).name)=converti_typevar14(rs_dett_pre(rs_dett_pre.fields(i).name))
-					if err.number<>0 then
-						'response.write "errore nella copia del campo:"&	rs_dett_pre.fields(i).name
-						call add2log("errore nella copia del campo:"&	rs_dett_pre.fields(i).name &" con valore "&rs_dett_pre(rs_dett_pre.fields(i).name)&"sql rs_dett_pre:"&sql1&" sql  rs_dett_ord:"&sql2,0)
-						Err.Clear
-					end if
-				next
-				on error goto 0
-				rs_dett_ord("idord")=m_idord
-				rs_dett_ord.update
-				
-				newid=get_last_id(m_tabella&"_dett")
-				
-				
-				'Cerco le note
-				set rs_nota=conn.execute("select * from preventivi_dett_note where iddett="&id_rs_dett_pre)
-				if not rs_nota.eof then
-					rs_ord_nota.Open "select * from ordini_dett_note", conn, 3, 3
-					rs_ord_nota.addnew
-					rs_ord_nota("iddett")=newid
-					rs_ord_nota("nota")=rs_nota("nota")
-					rs_ord_nota.update
-					rs_ord_nota.close
-					
-				end if
-				
-				if mod_larochelle and m_tabella="ordini" then
-					'copio le spettanze
-					iddett_da=rs_dett_pre("iddett")
-					iddett_a=get_last_id(m_tabella&"_dett")
-					
-					
-					sql="INSERT INTO "&m_tabella&"_dett_spettanze (iddett, iddip, quantita, note, taglia_misura)  SELECT "&iddett_a&", iddip, quantita, note, taglia_misura FROM "&da_tabella&"_dett_spettanze WHERE iddett = "&iddett_da
-					conn.execute(sql)
-					
-				end if
-				
-				
-				
-				rs_dett_pre.movenext
-				loop
-				rs_dett_pre.close
-				rs_dett_ord.close
-				set rs_dett_pre=nothing
-				set rs_dett_ord = nothing
-
-		
-		
+		Set rs_dett_pre = Server.CreateObject("ADODB.Recordset")
+		Set rs_dett_ord = Server.CreateObject("ADODB.Recordset")
+		Set rs_ord_nota = Server.CreateObject("ADODB.Recordset")
+		sql1="select "&da_tabella&"_dett.* from ("&da_tabella&"_dett left join prodotti on "&da_tabella&"_dett.idpro= prodotti.idpro ) where idord="&da_idord&";"
+		rs_dett_pre.Open sql1, conn, 3, 3
+		sql2="select * from "&m_tabella&"_dett;"
+		rs_dett_ord.Open sql2, conn, 3, 3
+		'call add2log("sql rs_dett_pre:"&sql1&" sql  rs_dett_ord:"&sql2,0)
+		n=rs_dett_pre.fields.count-1
+		do while not rs_dett_pre.eof
+		id_rs_dett_pre=rs_dett_pre("iddett")
+		rs_dett_ord.addnew
+		for i=1 to n
+			on error resume next
+			rs_dett_ord(rs_dett_pre.fields(i).name)=converti_typevar14(rs_dett_pre(rs_dett_pre.fields(i).name))
+			if err.number<>0 then
+				'response.write "errore nella copia del campo:"&	rs_dett_pre.fields(i).name
+				call add2log("errore nella copia del campo:"&	rs_dett_pre.fields(i).name &" con valore "&rs_dett_pre(rs_dett_pre.fields(i).name)&"sql rs_dett_pre:"&sql1&" sql  rs_dett_ord:"&sql2,0)
+				Err.Clear
+			end if
+		next
+		on error goto 0
+		rs_dett_ord("idord")=m_idord
+		rs_dett_ord.update
+		newid=get_last_id(m_tabella&"_dett")
+		'Cerco le note
+		set rs_nota=conn.execute("select * from preventivi_dett_note where iddett="&id_rs_dett_pre)
+		if not rs_nota.eof then
+			rs_ord_nota.Open "select * from ordini_dett_note", conn, 3, 3
+			rs_ord_nota.addnew
+			rs_ord_nota("iddett")=newid
+			rs_ord_nota("nota")=rs_nota("nota")
+			rs_ord_nota.update
+			rs_ord_nota.close	
+		end if
+		if mod_larochelle and m_tabella="ordini" then
+			'copio le spettanze
+			iddett_da=rs_dett_pre("iddett")
+			iddett_a=get_last_id(m_tabella&"_dett")
+			sql="INSERT INTO "&m_tabella&"_dett_spettanze (iddett, iddip, quantita, note, taglia_misura)  SELECT "&iddett_a&", iddip, quantita, note, taglia_misura FROM "&da_tabella&"_dett_spettanze WHERE iddett = "&iddett_da
+			conn.execute(sql)
+		end if
+		rs_dett_pre.movenext
+		loop
+		rs_dett_pre.close
+		rs_dett_ord.close
+		set rs_dett_pre=nothing
+		set rs_dett_ord = nothing		
 	end sub
-	
-	
-	
-	
 	
 	
 	private sub sposta_copia_articoli(operazione,nuovo_ordine)
 		dim v_elenco_articoli
 		m_log_txt=m_log_txt&"sposta_copia_articoli(operazione:"&operazione&")"&" stringa_iddett:"&stringa_iddett&"<br>"
-
-		'stringa_iddett=request.form("stringa_iddett")
-		
 		sql = "select * FROM "&m_tabella&"_dett WHERE iddett in(" & stringa_iddett &") and idord="&m_idord
 		if operazione="D" then
 			sql = "select * FROM "&m_tabella&"_dett WHERE idord="&m_idord
 		end if
-		
 		sql_new = "select * FROM "&m_tabella&"_dett"
 		Set rs = Server.CreateObject("ADODB.Recordset")
-		
 		set rs_new= Server.CreateObject("ADODB.Recordset")
 		on error resume next
 		rs.Open sql, conn, 3, 3
 		if err.number<>0 then
 			m_log_txt=m_log_txt&"Errore in sposta_copia_articoli:"&sql
 			response.write m_log_txt&"<br>"
-			
 		end if
 		m_log_txt=m_log_txt&"Trovati "&rs.fields.count-1&" campi in rs<br>"
-
 		n=rs.fields.count-1
-		'dim campo(50)
 		dim campo()
 		redim campo(n+2)
 		on error goto 0
