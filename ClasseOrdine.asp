@@ -2518,7 +2518,15 @@ response.write "prezzo:"&prezzo
 			sql="select * from dipendenti where iddip="&rs("iddip")
 			set rst=conn.execute(sql)
 			if not rst.eof then
-				totale_riga_tmp = aggiungi_articolo(rs("idpro"),rs("IDvara"),rs("IDvarb"),0,rs("quantita"),rs("iddip"),0,null, txt_log)
+				idvara=0
+				idvarb=0
+				if not isnull(rs("IDvara")) then
+					idvara = rs("IDvara")
+				end if
+				if not isnull(rs("IDvarb")) then
+					idvarb = rs("IDvarb")
+				end if
+				totale_riga_tmp = aggiungi_articolo(rs("idpro"),idvara,idvarb,0,rs("quantita"),rs("iddip"),0,null, txt_log)
 			end if
 			rs.movenext
 		loop
