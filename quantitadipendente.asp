@@ -167,6 +167,7 @@ end if
 			<div class="row" style="margin-top:10px;">
 				<div class="col-md-2 col-sm-2 col-xs-12 " style="text-align: center;">
 					<input type="submit" class="btn btn-info" name="salva" value="SALVA MODIFICHE"/>
+					<input type="submit" class="btn btn-info" name="salva" value="SALVA MODIFICHE" style="position:fixed;bottom:15px;left:15px;z-index:9999;"/>
 				</div><!-- col-md-2 -->
 			</div><!-- row -->
 	    </form>
