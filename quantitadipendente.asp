@@ -125,7 +125,7 @@ end if
 								at_least_one_variant = False
 								if not rs_has_variables.eof then
 									if not IsNull(rs_has_variables("counter")) then
-										at_least_one_variant = CInt(rs_has_variables("counter"))>0
+										at_least_one_variant = CLng(rs_has_variables("counter"))>0
 									else
 										at_least_one_variant = True
 									end if
