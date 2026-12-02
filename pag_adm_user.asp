@@ -77,48 +77,26 @@ if request.form("crea_ordine")<>"" then
 		idusercarrello=request("iduser")
 	end if
 
-
-
-
-
-
 	set ordine= (new ClasseOrdine)(array("nuovo","ordini",iduser,idusercarrello))
 	idord=ordine.idord()
 	if request.form("idpreventivo")<>"" then
 		call ordine.copia_articoli_spettanze(request.form("idpreventivo"), "preventivi")
 		call ordine.CalcolaTotaleMerce(false)
 	end if
-
-
-
 	set ordine = Nothing
 	call connclose()
-
 	response.redirect "pag_adm_ordini.asp?idord="&idord
 end if
 
 if request.querystring("trasformainordine")<>"" then
-
 	call add2log("trasforma",0)
-
 	idfoglio=request.querystring("trasformainordine")
-
-
 	set ordine= (new ClasseOrdine)(array("foglioinordine","ordini",idfoglio))
 	idord=ordine.idord()
-
-
-
-
 	set ordine = Nothing
 	call connclose()
-
 	response.redirect "pag_adm_ordini.asp?idord="&idord
 end if
-
-
-
-
 
 if request.form("crea_sostituzione")<>"" then
 	if iduser="" then

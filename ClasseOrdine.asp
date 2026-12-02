@@ -1931,10 +1931,6 @@ Class ClasseOrdine
 		call add2log("Modificati dati ddt"&vbcrlf&queryeform(),0)		
 		
 	end sub
-
-	
-	
-	
 	
 	private sub nuovo(iduser_ordine,iduser_carrello)
 		dim txt_record
