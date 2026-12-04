@@ -268,13 +268,14 @@ for ciclo = 1 to cicli
 	if ciclo=cicli then
 		'Ultimo ciclo visualizzo totali
 		'TRASPORTO
+		set speseTrasporto = 15
 		Set Row = tabellaArticoli.Rows.Add(30) ' row height
 		with row
 			.cells(1).CellPadding=2
 			.Cells(1).AddText "Trasporto", "size=7; html=true; VAlignment=2;"
 			.cells(2).CellPadding=2
-			.Cells(2).AddText FormatNumber(12,2), "size=8; alignment=1; VAlignment=2;"
-			importoTotale=importoTotale+12
+			.Cells(2).AddText FormatNumber(speseTrasporto, 2), "size=8; alignment=1; VAlignment=2;"
+			importoTotale = importoTotale + speseTrasporto
 		end with
 		'Totale iva esclusa:
 		Set Row = tabellaArticoli.Rows.Add(30) ' row height

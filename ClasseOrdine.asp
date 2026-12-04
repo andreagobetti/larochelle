@@ -2538,7 +2538,7 @@ response.write "prezzo:"&prezzo
 		rs("spettanze")=1
 		rs("comunicazioni_precedenti")=comunicazioni_precedenti(rs("comunicazioni_precedenti"),"Articoli importati da foglio spettanze data "&rs_foglio("creato")&" id:"&idfoglio)
 		rs("note_cliente")=rs_foglio("note")
-		rs("trasporto")=12
+		rs("trasporto")=15
 		rs("cig")=rs_foglio("cig")
 		rs("mepa_testo")=rs_foglio("determinazione")
 		if rs_foglio("tipo_ordine")=0 then
@@ -2553,7 +2553,7 @@ response.write "prezzo:"&prezzo
 		rs_foglio.update
 		rs_foglio.Close		
 		set rs_foglio = Nothing
-		ordine_Dictionary.item("trasporto")=12
+		ordine_Dictionary.item("trasporto")=15
 	    n=CalcolaTotaleMerce(false)
 		cosa=tabella_cosa(m_tabella)
 		add2log "Aggiunte articoli su "&m_cosa_log(m_tabella,m_idord,m_nord)&" da foglio spettanze del "&dataFoglio&" [admin="&session("idadmin")&"]"&session("nominativo")&"[/admin]"&vbcrlf&queryeform()&"<b>Record ordine</b><br>"&txt_record,2

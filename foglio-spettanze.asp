@@ -388,7 +388,7 @@ end if%>
 		<%if session("vedi_prezzi")=1 or utente_admin then %>
 			<table style="width:100%; margin-top: 10px;">
 				<%
-					trasporto=12
+					trasporto=15
 				%>
 				<tr class="totali" style="border-top: 1px solid black;">
 					<td align="right"  width="90%"><strong>
